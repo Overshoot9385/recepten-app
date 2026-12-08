@@ -1015,6 +1015,8 @@ const LIVE = host.endsWith("github.io") || host === "localhost" || host === "127
 /* ================= Hulpjes ================= */
 const $ = (sel, el = document) => el.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Alleen gewone webadressen als link: geen javascript:, data: e.d.
+const safeHref = (u) => { try { const x = new URL(String(u ?? "").trim()); return x.protocol === "https:" || x.protocol === "http:" ? x.href : ""; } catch (_) { return ""; } };
 const ICON = {
   sort: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/></svg>',
   tip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg>',
@@ -2999,7 +3001,7 @@ function renderDetail() {
         ${(r.tags || []).length || (r.courses || []).length ? `<div class="tags">${(r.courses || []).map((c) => `<span class="tag course">${esc(courseLabel(c))}</span>`).join("")}${(r.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
         <h1>${esc(r.title)}</h1>
         ${r.subtitle ? `<p class="sub">${esc(r.subtitle)}</p>` : ""}
-        ${r.source_url ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener" style="color:var(--ink);font-size:14px;font-weight:600;align-self:flex-start;min-height:32px;display:inline-flex;align-items:center">Bron bekijken ›</a>` : ""}
+        ${safeHref(r.source_url) ? `<a href="${esc(safeHref(r.source_url))}" target="_blank" rel="noopener" style="color:var(--ink);font-size:14px;font-weight:600;align-self:flex-start;min-height:32px;display:inline-flex;align-items:center">Bron bekijken ›</a>` : ""}
       </div>
       <div class="d-stats">
         <div class="d-stat"><span><small>Klaar in</small><b${r.prep_time_estimated ? ' title="Bereidingstijd is geschat"' : ""}>${r.prep_time_minutes ? timeText(r) : "–"}</b></span></div>
